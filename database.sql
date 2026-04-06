@@ -18,11 +18,11 @@ CREATE TABLE IF NOT EXISTS students (
 );
 
 -- Sample Data (Admin & Student)
--- Admin: username='admin', password='hashed_12345'
-INSERT IGNORE INTO users (username, password, role) VALUES ('admin', 'sFIApdGFuMlLHunxQgMrQq2qx9piMIIJDoNPoBcf2K1o=', 'admin');
+-- Admin: username='admin', password='12345'
+INSERT IGNORE INTO users (username, password, role) VALUES ('admin', '$2a$12$jCag/xBGrPjUxTsf/BbStOgEZd.jB6Ta7IXOBcZKbTHMr9wrvyde6', 'admin');
 
--- Student: Student ID as username (e.g., 'S1001'), hashed_12345
-INSERT IGNORE INTO users (username, password, role) VALUES ('S1001', 'sFIApdGFuMlLHunxQgMrQq2qx9piMIIJDoNPoBcf2K1o=', 'student');
+-- Student: Student ID as username (e.g., 'S1001'), 12345
+INSERT IGNORE INTO users (username, password, role) VALUES ('S1001', '$2a$12$jCag/xBGrPjUxTsf/BbStOgEZd.jB6Ta7IXOBcZKbTHMr9wrvyde6', 'student');
 
 -- Insert sample student profile matching the 'S1001' user
 INSERT IGNORE INTO students (student_id, name, email, department, year) 

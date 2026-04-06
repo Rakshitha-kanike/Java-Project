@@ -68,8 +68,21 @@ public class StudentDashboard extends JFrame {
             dispose();
         });
 
+        JButton changePass = new JButton("Change Password");
+        changePass.setBackground(new Color(15, 76, 117));
+        changePass.setForeground(Color.WHITE);
+        changePass.setFocusPainted(false);
+        changePass.addActionListener(e -> {
+            new ChangePasswordDialog(this, userId).setVisible(true);
+        });
+
+        JPanel rightBtns = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        rightBtns.setBackground(Color.WHITE);
+        rightBtns.add(changePass);
+        rightBtns.add(logout);
+
         top.add(titleLabel, BorderLayout.WEST);
-        top.add(logout, BorderLayout.EAST);
+        top.add(rightBtns, BorderLayout.EAST);
 
         cardLayout = new CardLayout();
         cardPanel = new JPanel(cardLayout);

@@ -100,11 +100,7 @@ public class StudentCourseLogin extends JFrame {
         btnLogin.addActionListener(e -> login());
         card.add(btnLogin);
 
-        JLabel forgot = new JLabel("Forgot password?", JLabel.CENTER);
-        forgot.setBounds(140, 360, 160, 25);
-        forgot.setForeground(Color.GRAY);
-        forgot.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        card.add(forgot);
+
 
         container.add(card);
         add(container);
@@ -134,20 +130,39 @@ public class StudentCourseLogin extends JFrame {
 
         try (java.sql.Connection conn = studentcourseregistrationsystem.DatabaseConnection.getConnection();
                 java.sql.PreparedStatement pstmt = conn
-                        .prepareStatement("SELECT role FROM users WHERE username = ? AND password = ?")) {
+                        .prepareStatement("SELECT password, role FROM users WHERE username = ?")) {
 
             pstmt.setString(1, username);
-            pstmt.setString(2, studentcourseregistrationsystem.PasswordUtils.hashPassword(password));
 
             try (java.sql.ResultSet rs = pstmt.executeQuery()) {
                 if (rs.next()) {
+                    String storedHash = rs.getString("password");
                     String role = rs.getString("role");
-                    if ("admin".equalsIgnoreCase(role)) {
-                        new AdminDashboard().setVisible(true);
-                        dispose();
-                    } else if ("student".equalsIgnoreCase(role)) {
-                        new StudentDashboard(username).setVisible(true);
-                        dispose();
+
+                    // Verify password using BCrypt
+                    if (studentcourseregistrationsystem.PasswordUtils.checkPassword(password, storedHash)) {
+                        
+                        // Migrate plain-text password to BCrypt hash
+                        if (!storedHash.startsWith("$2a$")) {
+                            try (java.sql.PreparedStatement updatePstmt = conn.prepareStatement(
+                                "UPDATE users SET password = ? WHERE username = ?")) {
+                                updatePstmt.setString(1, studentcourseregistrationsystem.PasswordUtils.hashPassword(password));
+                                updatePstmt.setString(2, username);
+                                updatePstmt.executeUpdate();
+                            } catch (java.sql.SQLException ex) {
+                                ex.printStackTrace();
+                            }
+                        }
+
+                        if ("admin".equalsIgnoreCase(role)) {
+                            new AdminDashboard().setVisible(true);
+                            dispose();
+                        } else if ("student".equalsIgnoreCase(role)) {
+                            new StudentDashboard(username).setVisible(true);
+                            dispose();
+                        }
+                    } else {
+                        JOptionPane.showMessageDialog(this, "Invalid ID or password");
                     }
                 } else {
                     JOptionPane.showMessageDialog(this, "Invalid ID or password");
